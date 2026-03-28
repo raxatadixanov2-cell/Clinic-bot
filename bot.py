@@ -10,17 +10,17 @@ from database import init_db, async_session, Doctor, Appointment, User
 import keyboards as kb
 from states import AppointmentStates
 
-# Logging sozlamalari
+
 logging.basicConfig(level=logging.INFO)
 
 bot = Bot(token=TOKEN)
 dp = Dispatcher()
 
 
-# --- YORDAMCHI FUNKSIYALAR ---
+
 
 async def get_all_admins():
-    """Bazadagi barcha adminlarni va Super Adminni ro'yxatga oladi"""
+
     async with async_session() as session:
         result = await session.execute(select(User.user_id).where(User.is_admin == True))
         admin_ids = list(result.scalars().all())
@@ -31,13 +31,13 @@ async def get_all_admins():
 
 
 async def is_user_admin(user_id: int):
-    """Foydalanuvchi admin ekanligini tekshiradi"""
+
     admins = await get_all_admins()
     return user_id in admins
 
 
 async def broadcast_to_admins(text, parse_mode="Markdown"):
-    """Barcha adminlarga ariza haqida xabar berish"""
+
     admins = await get_all_admins()
     for admin_id in admins:
         try:
@@ -46,7 +46,7 @@ async def broadcast_to_admins(text, parse_mode="Markdown"):
             logging.error(f"Admin {admin_id}ga xabar yuborishda xato: {e}")
 
 
-# --- ASOSIY HANDLERLAR ---
+
 
 @dp.message(CommandStart())
 async def cmd_start(message: types.Message, state: FSMContext):
@@ -61,13 +61,12 @@ async def cmd_start(message: types.Message, state: FSMContext):
             await session.commit()
 
     await state.clear()
-    # Foydalanuvchi admin bo'lsa, admin tugmasi bor menyuni chiqaramiz
     is_admin = await is_user_admin(message.from_user.id)
     await message.answer("Xosh keldińiz! Klinika menyusın tańlań.",
                          reply_markup=kb.get_main_menu(is_admin))
 
 
-# --- ADMIN PANEL BOSHQUROVI ---
+
 
 @dp.message(F.text == "⚙️ Admin Panel")
 @dp.message(Command("admin_panel"))
@@ -90,7 +89,7 @@ async def list_users_admin(message: types.Message):
                 role = "👑 Admin" if u.is_admin or u.user_id == int(ADMIN_ID) else "👤 Paydalanıwshı"
                 status_text = f"👤 **{u.full_name}**\n🆔 ID: `{u.user_id}`\n🎭 Role: {role}"
 
-                # Faqat Super Admin (configdagi ID) boshqalarni admin qila oladi
+
                 markup = kb.get_user_manage_kb(u.user_id) if not u.is_admin and message.from_user.id == int(
                     ADMIN_ID) else None
                 await message.answer(status_text, reply_markup=markup, parse_mode="Markdown")
@@ -120,7 +119,7 @@ async def back_to_main(message: types.Message):
     await message.answer("🏠 Bas menyuǵa qaytıńız:", reply_markup=kb.get_main_menu(is_admin))
 
 
-# --- ARIZA JARAYONI (FSM) ---
+
 
 @dp.message(F.text.contains("jazılıw"))
 async def start_appointment(message: types.Message, state: FSMContext):
@@ -201,7 +200,7 @@ async def process_confirm(callback: types.CallbackQuery, state: FSMContext):
     await state.clear()
 
 
-# --- ADMIN REPLY ---
+
 
 @dp.message(F.reply_to_message)
 async def admin_reply_handler(message: types.Message):
@@ -217,7 +216,7 @@ async def admin_reply_handler(message: types.Message):
             logging.error(f"Reply error: {e}")
 
 
-# --- BOSHQA ---
+
 
 @dp.message(F.text.contains("Shipakerler"))
 async def list_doctors(message: types.Message):

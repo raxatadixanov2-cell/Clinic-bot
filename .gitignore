@@ -66,3 +66,12 @@ idea
 .idea
 .config.py
 config.py/
+.idea
+idea/
+venv
+.venv
+venv/
+venv/
+config.py/
+env/
+
